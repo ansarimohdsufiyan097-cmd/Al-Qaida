@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePoll - Online Voting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #fca311;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo i {
+            font-size: 32px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover, nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .polls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .poll-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            padding: 20px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .poll-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .poll-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .poll-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: var(--light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background: #e6eeff;
+        }
+        
+        .option input {
+            margin-right: 10px;
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .result-item {
+            margin: 15px 0;
+        }
+        
+        .result-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .result-percentage {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .sidebar-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .user-role {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--gray);
+            padding: 20px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-left: 4px solid var(--success);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .option-input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .option-input-group input {
+            flex: 1;
+        }
+        
+        .remove-option {
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            nav ul {
+                justify-content: center;
+            }
+            
+            .auth-buttons {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .polls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-vote-yea"></i>
+                <span>SecurePoll</span>
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Home</a></li>
+                    <li><a href="#">Polls</a></li>
+                    <li><a href="#">Results</a></li>
+                    <li><a href="#">About</a></li>
+                </ul>
+            </nav>
+            
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn">Login</button>
+                <button class="btn btn-primary" id="registerBtn">Register</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-column">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Current Polls</h2>
+                        <button class="btn btn-primary" id="createPollBtn">Create New Poll</button>
+                    </div>
+                    
+                    <div class="polls-grid" id="pollsGrid">
+                        <!-- Polls will be dynamically added here -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Active Poll: Favorite Programming Language</h2>
+                    </div>
+                    
+                    <div class="poll-options">
+                        <div class="option">
+                            <input type="radio" name="pollOption" id="option1" value="JavaScript">
+                            <label for="option1">JavaScript</label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" name="pollOption" id="option2" value="Python">
+                            <label for="option2">Python</label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" name="pollOption" id="option3" value="Java">
+                            <label for="option3">Java</label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" name="pollOption" id="option4" value="C#">
+                            <label for="option4">C#</label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" name="pollOption" id="option5" value="PHP">
+                            <label for="option5">PHP</label>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="submitVoteBtn" style="width: 100%; margin-top: 20px;">Submit Vote</button>
+                    
+                    <div class="results" id="resultsSection">
+                        <h3>Live Results</h3>
+                        <!-- Results will be dynamically updated -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <div class="user-name">Guest User</div>
+                            <div class="user-role">Not logged in</div>
+                        </div>
+                    </div>
+                    
+                    <p>Please log in to vote in polls and access all features.</p>
+                    
+                    <button class="btn btn-primary" id="sidebarLoginBtn" style="width: 100%;">Login to Vote</button>
+                </div>
+                
+                <div class="sidebar-card">
+                    <h3>Poll Statistics</h3>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="activePollsCount">0</div>
+                            <div class="stat-label">Active Polls</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalVotesCount">0</div>
+                            <div class="stat-label">Total Votes</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-value" id="usersCount">0</div>
+                            <div class="stat-label">Users</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-value" id="newTodayCount">0</div>
+                            <div class="stat-label">New Today</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-card">
+                    <h3>Security Features</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <i class="fas fa-shield-alt" style="color: var(--success); margin-right: 10px;"></i>
+                            User Authentication
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <i class="fas fa-ban" style="color: var(--danger); margin-right: 10px;"></i>
+                            Multiple Vote Prevention
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <i class="fas fa-lock" style="color: var(--primary); margin-right: 10px;"></i>
+                            Secure Data Encryption
+                        </li>
+                        <li style="padding: 10px 0;">
+                            <i class="fas fa-chart-pie" style="color: var(--warning); margin-right: 10px;"></i>
+                            Real-time Results
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 SecurePoll - Secure Online Voting System | Privacy Policy | Terms of Service</p>
+        </div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Login to Your Account</h3>
+                <span class="close">&times;</span>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+                    <a href="#" style="color: var(--primary); text-decoration: none;">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <p>Don't have an account? <a href="#" id="goToRegister" style="color: var(--primary); text-decoration: none;">Register now</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create an Account</h3>
+                <span class="close">&times;</span>
+            </div>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" class="form-control" id="registerName" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerEmail">Email Address</label>
+                    <input type="email" class="form-control" id="registerEmail" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" class="form-control" id="registerPassword" placeholder="Create a password" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirm Password</label>
+                    <input type="password" class="form-control" id="registerConfirmPassword" placeholder="Confirm your password" required>
+                </div>
+                
+                <div class="form-group">
+                    <input type="checkbox" id="termsAgree" required>
+                    <label for="termsAgree">I agree to the <a href="#" style="color: var(--primary);">Terms of Service</a> and <a href="#" style="color: var(--primary);">Privacy Policy</a></label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <p>Already have an account? <a href="#" id="goToLogin" style="color: var(--primary); text-decoration: none;">Login now</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Create Poll Modal -->
+    <div class="modal" id="createPollModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Poll</h3>
+                <span class="close">&times;</span>
+            </div>
+            
+            <form id="createPollForm">
+                <div class="form-group">
+                    <label for="pollTitle">Poll Title</label>
+                    <input type="text" class="form-control" id="pollTitle" placeholder="Enter poll question" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pollDescription">Description</label>
+                    <textarea class="form-control" id="pollDescription" rows="3" placeholder="Describe your poll"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Options</label>
+                    <div id="pollOptionsContainer">
+                        <div class="option-input-group">
+                            <input type="text" class="form-control" placeholder="Option 1" required>
+                            <button type="button" class="remove-option" style="display: none;">×</button>
+                        </div>
+                        <div class="option-input-group">
+                            <input type="text" class="form-control" placeholder="Option 2" required>
+                            <button type="button" class="remove-option" style="display: none;">×</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline" style="margin-top: 10px;" id="addOptionBtn">
+                        <i class="fas fa-plus"></i> Add Option
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pollEndDate">End Date</label>
+                    <input type="date" class="form-control" id="pollEndDate" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Poll</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Operation completed successfully!</span>
+    </div>
+
+    <script>
+        // Data storage and management
+        let users = JSON.parse(localStorage.getItem('securePollUsers')) || [];
+        let polls = JSON.parse(localStorage.getItem('securePollPolls')) || [];
+        let votes = JSON.parse(localStorage.getItem('securePollVotes')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('securePollCurrentUser')) || null;
+
+        // Initialize with sample data if empty
+        if (polls.length === 0) {
+            polls = [
+                {
+                    id: 1,
+                    title: "Favorite Programming Language for Web Development",
+                    description: "Vote for your preferred language for building web applications",
+                    options: ["JavaScript", "Python", "Java", "C#", "PHP"],
+                    votes: [102, 68, 36, 24, 13],
+                    createdBy: "admin",
+                    endDate: "2023-12-15",
+                    totalVotes: 243
+                },
+                {
+                    id: 2,
+                    title: "Best JavaScript Framework in 2023",
+                    description: "Which JS framework do you prefer for frontend development?",
+                    options: ["React", "Vue", "Angular", "Svelte", "Solid"],
+                    votes: [85, 42, 35, 18, 9],
+                    createdBy: "admin",
+                    endDate: "2023-12-17",
+                    totalVotes: 189
+                },
+                {
+                    id: 3,
+                    title: "Preferred Cloud Provider",
+                    description: "Which cloud platform do you use for your projects?",
+                    options: ["AWS", "Google Cloud", "Azure", "DigitalOcean", "Heroku"],
+                    votes: [72, 35, 28, 15, 6],
+                    createdBy: "admin",
+                    endDate: "2023-12-12",
+                    totalVotes: 156
+                },
+                {
+                    id: 4,
+                    title: "Most Important Feature in a Website",
+                    description: "What matters most to you when visiting a website?",
+                    options: ["Design", "Performance", "Content", "Functionality", "Accessibility"],
+                    votes: [75, 94, 68, 45, 30],
+                    createdBy: "admin",
+                    endDate: "2023-12-20",
+                    totalVotes: 312
+                }
+            ];
+            localStorage.setItem('securePollPolls', JSON.stringify(polls));
+        }
+
+        // DOM Elements
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const createPollModal = document.getElementById('createPollModal');
+        const notification = document.getElementById('notification');
+        const pollsGrid = document.getElementById('pollsGrid');
+        
+        // Buttons
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const createPollBtn = document.getElementById('createPollBtn');
+        const sidebarLoginBtn = document.getElementById('sidebarLoginBtn');
+        const submitVoteBtn = document.getElementById('submitVoteBtn');
+        const goToRegister = document.getElementById('goToRegister');
+        const goToLogin = document.getElementById('goToLogin');
+        const addOptionBtn = document.getElementById('addOptionBtn');
+        
+        // Forms
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const createPollForm = document.getElementById('createPollForm');
+        
+        // Stats elements
+        const activePollsCount = document.getElementById('activePollsCount');
+        const totalVotesCount = document.getElementById('totalVotesCount');
+        const usersCount = document.getElementById('usersCount');
+        const newTodayCount = document.getElementById('newTodayCount');
+        
+        // Close buttons
+        const closeButtons = document.querySelectorAll('.close');
+        
+        // Initialize the app
+        function initApp() {
+            updateUIForAuthState();
+            renderPolls();
+            updateStats();
+        }
+        
+        // Render polls to the UI
+        function renderPolls() {
+            pollsGrid.innerHTML = '';
+            
+            polls.forEach(poll => {
+                const pollCard = document.createElement('div');
+                pollCard.className = 'poll-card';
+                pollCard.dataset.pollId = poll.id;
+                
+                // Calculate days remaining
+                const endDate = new Date(poll.endDate);
+                const today = new Date();
+                const timeDiff = endDate.getTime() - today.getTime();
+                const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                
+                pollCard.innerHTML = `
+                    <h3 class="poll-title">${poll.title}</h3>
+                    <p>${poll.description}</p>
+                    <div class="poll-meta">
+                        <span><i class="far fa-user"></i> <span class="vote-count">${poll.totalVotes}</span> votes</span>
+                        <span>Ends in ${daysRemaining} days</span>
+                    </div>
+                `;
+                
+                pollsGrid.appendChild(pollCard);
+                
+                // Add click event to view poll
+                pollCard.addEventListener('click', () => {
+                    if (!currentUser) {
+                        showNotification('Please login to view poll details', true);
+                        showModal(loginModal);
+                        return;
+                    }
+                    
+                    showNotification(`Viewing details for poll: ${poll.title}`);
+                });
+            });
+        }
+        
+        // Update stats in the sidebar
+        function updateStats() {
+            activePollsCount.textContent = polls.length;
+            
+            const totalVotes = polls.reduce((total, poll) => total + poll.totalVotes, 0);
+            totalVotesCount.textContent = totalVotes.toLocaleString();
+            
+            usersCount.textContent = users.length;
+            
+            // Calculate new today (for demo, just show a random number)
+            newTodayCount.textContent = Math.floor(Math.random() * 20) + 1;
+        }
+        
+        // Update UI based on authentication state
+        function updateUIForAuthState() {
+            const userAvatar = document.querySelector('.user-avatar');
+            const userName = document.querySelector('.user-name');
+            const userRole = document.querySelector('.user-role');
+            const authButtons = document.querySelector('.auth-buttons');
+            const loginPrompt = document.querySelector('.sidebar-card p');
+            const loginButton = document.querySelector('.sidebar-card .btn');
+            
+            if (currentUser) {
+                userAvatar.innerHTML = `<i class="fas fa-user"></i>`;
+                userName.textContent = currentUser.name;
+                userRole.textContent = "Verified Voter";
+                authButtons.innerHTML = `<button class="btn btn-outline" id="logoutBtn">Logout</button>`;
+                loginPrompt.textContent = `Welcome, ${currentUser.name.split(' ')[0]}! You can vote in polls.`;
+                loginButton.textContent = "Create New Poll";
+                loginButton.id = "sidebarCreatePollBtn";
+                
+                document.getElementById('logoutBtn').addEventListener('click', logout);
+                document.getElementById('sidebarCreatePollBtn').addEventListener('click', () => showModal(createPollModal));
+            } else {
+                userAvatar.innerHTML = `<i class="fas fa-user"></i>`;
+                userName.textContent = "Guest User";
+                userRole.textContent = "Not logged in";
+                authButtons.innerHTML = `
+                    <button class="btn btn-outline" id="loginBtn">Login</button>
+                    <button class="btn btn-primary" id="registerBtn">Register</button>
+                `;
+                loginPrompt.textContent = "Please log in to vote in polls and access all features.";
+                loginButton.textContent = "Login to Vote";
+                loginButton.id = "sidebarLoginBtn";
+                
+                document.getElementById('loginBtn').addEventListener('click', () => showModal(loginModal));
+                document.getElementById('registerBtn').addEventListener('click', () => showModal(registerModal));
+                document.getElementById('sidebarLoginBtn').addEventListener('click', () => showModal(loginModal));
+            }
+        }
+        
+        // Show modal function
+        function showModal(modal) {
+            modal.style.display = 'flex';
+        }
+        
+        // Hide modal function
+        function hideModal(modal) {
+            modal.style.display = 'none';
+        }
+        
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = message;
+            
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Login function
+        function login(email, password) {
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('securePollCurrentUser', JSON.stringify(currentUser));
+                showNotification('Login successful!');
+                updateUIForAuthState();
+                hideModal(loginModal);
+                return true;
+            } else {
+                showNotification('Invalid email or password!', true);
+                return false;
+            }
+        }
+        
+        // Register function
+        function register(name, email, password) {
+            // Check if user already exists
+            if (users.some(u => u.email === email)) {
+                showNotification('User with this email already exists!', true);
+                return false;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                votedPolls: []
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('securePollUsers', JSON.stringify(users));
+            
+            showNotification('Registration successful! Please login.');
+            hideModal(registerModal);
+            showModal(loginModal);
+            return true;
+        }
+        
+        // Logout function
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('securePollCurrentUser');
+            showNotification('You have been logged out.');
+            updateUIForAuthState();
+        }
+        
+        // Create poll function - FIXED
+        function createPoll(title, description, options, endDate) {
+            const newPoll = {
+                id: Date.now(),
+                title,
+                description,
+                options,
+                votes: new Array(options.length).fill(0),
+                createdBy: currentUser.id,
+                endDate,
+                totalVotes: 0
+            };
+            
+            polls.push(newPoll);
+            localStorage.setItem('securePollPolls', JSON.stringify(polls));
+            
+            showNotification('Poll created successfully!');
+            hideModal(createPollModal);
+            
+            // Update the UI
+            renderPolls();
+            updateStats();
+            
+            return true;
+        }
+        
+        // Submit vote function
+        function submitVote(pollId, optionIndex) {
+            // Check if user has already voted in this poll
+            if (currentUser.votedPolls.includes(pollId)) {
+                showNotification('You have already voted in this poll!', true);
+                return false;
+            }
+            
+            const poll = polls.find(p => p.id === pollId);
+            if (poll) {
+                poll.votes[optionIndex]++;
+                poll.totalVotes++;
+                
+                currentUser.votedPolls.push(pollId);
+                localStorage.setItem('securePollCurrentUser', JSON.stringify(currentUser));
+                
+                // Update users array with the current user's voted polls
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('securePollUsers', JSON.stringify(users));
+                }
+                
+                localStorage.setItem('securePollPolls', JSON.stringify(polls));
+                
+                showNotification('Your vote has been recorded!');
+                updateStats();
+                return true;
+            }
+            
+            return false;
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            
+            // Modal buttons event listeners
+            loginBtn.addEventListener('click', () => showModal(loginModal));
+            registerBtn.addEventListener('click', () => showModal(registerModal));
+            createPollBtn.addEventListener('click', () => {
+                if (currentUser) {
+                    showModal(createPollModal);
+                } else {
+                    showNotification('Please login to create a poll', true);
+                    showModal(loginModal);
+                }
+            });
+            
+            sidebarLoginBtn.addEventListener('click', () => showModal(loginModal));
+            
+            // Navigation between modals
+            goToRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                hideModal(loginModal);
+                showModal(registerModal);
+            });
+            
+            goToLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                hideModal(registerModal);
+                showModal(loginModal);
+            });
+            
+            // Close modals when clicking on close button
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    hideModal(modal);
+                });
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal')) {
+                    hideModal(event.target);
+                }
+            });
+            
+            // Add option button functionality - IMPROVED
+            addOptionBtn.addEventListener('click', function() {
+                const optionsContainer = document.getElementById('pollOptionsContainer');
+                const optionCount = optionsContainer.children.length + 1;
+                
+                const optionGroup = document.createElement('div');
+                optionGroup.className = 'option-input-group';
+                
+                const newOption = document.createElement('input');
+                newOption.type = 'text';
+                newOption.className = 'form-control';
+                newOption.placeholder = `Option ${optionCount}`;
+                newOption.required = true;
+                
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'remove-option';
+                removeButton.textContent = '×';
+                
+                // Show remove button on all options when adding a new one
+                document.querySelectorAll('.remove-option').forEach(btn => {
+                    btn.style.display = 'block';
+                });
+                
+                removeButton.addEventListener('click', function() {
+                    optionGroup.remove();
+                    
+                    // Hide remove buttons if only two options left
+                    if (optionsContainer.children.length <= 2) {
+                        document.querySelectorAll('.remove-option').forEach(btn => {
+                            btn.style.display = 'none';
+                        });
+                    }
+                });
+                
+                optionGroup.appendChild(newOption);
+                optionGroup.appendChild(removeButton);
+                optionsContainer.appendChild(optionGroup);
+            });
+            
+            // Form submission handlers
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                login(email, password);
+            });
+            
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerConfirmPassword').value;
+                
+                if (password !== confirmPassword) {
+                    showNotification('Passwords do not match!', true);
+                    return;
+                }
+                
+                register(name, email, password);
+            });
+            
+            // Create Poll Form Submission - FIXED
+            createPollForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!currentUser) {
+                    showNotification('Please login to create a poll', true);
+                    return;
+                }
+                
+                const title = document.getElementById('pollTitle').value;
+                const description = document.getElementById('pollDescription').value;
+                const endDate = document.getElementById('pollEndDate').value;
+                
+                // Get all option inputs
+                const optionsInputs = document.querySelectorAll('#pollOptionsContainer input');
+                const options = Array.from(optionsInputs).map(input => input.value.trim()).filter(opt => opt !== '');
+                
+                // Validate at least 2 options
+                if (options.length < 2) {
+                    showNotification('Please add at least 2 options', true);
+                    return;
+                }
+                
+                // Validate unique options
+                const uniqueOptions = new Set(options);
+                if (uniqueOptions.size !== options.length) {
+                    showNotification('Options must be unique', true);
+                    return;
+                }
+                
+                createPoll(title, description, options, endDate);
+                
+                // Reset form
+                this.reset();
+                
+                // Reset options to initial state
+                const optionsContainer = document.getElementById('pollOptionsContainer');
+                optionsContainer.innerHTML = `
+                    <div class="option-input-group">
+                        <input type="text" class="form-control" placeholder="Option 1" required>
+                        <button type="button" class="remove-option" style="display: none;">×</button>
+                    </div>
+                    <div class="option-input-group">
+                        <input type="text" class="form-control" placeholder="Option 2" required>
+                        <button type="button" class="remove-option" style="display: none;">×</button>
+                    </div>
+                `;
+            });
+            
+            // Vote submission
+            submitVoteBtn.addEventListener('click', function() {
+                if (!currentUser) {
+                    showNotification('Please login to vote', true);
+                    showModal(loginModal);
+                    return;
+                }
+                
+                const selectedOption = document.querySelector('input[name="pollOption"]:checked');
+                if (!selectedOption) {
+                    showNotification('Please select an option to vote!', true);
+                    return;
+                }
+                
+                const optionIndex = parseInt(selectedOption.id.replace('option', '')) - 1;
+                submitVote(1, optionIndex); // Using the first poll for demonstration
+            });
+        });
+    </script>
+</body>
+</html>
